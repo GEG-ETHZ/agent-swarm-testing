@@ -230,7 +230,7 @@ jobs:
       number: ${{ format('{0}', github.event.issue.number || github.event.pull_request.number || inputs.number) }}
       # A private dependency in the organisation that the check command installs:
       # token_repositories: <repository>
-      timeout_minutes: 90
+      timeout_minutes: 1
       # The exact definition of done, in order. The agent pastes the last lines of each
       # into the pull request. Example for a Python project built with uv:
       check_command: test -f README.md
