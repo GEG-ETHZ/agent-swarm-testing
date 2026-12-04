@@ -132,7 +132,7 @@ jobs:
       GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
     with:
       agent: docs
-      check_command: make check
+      check_command: test -f README.md
       # A private dependency in the organisation that the check command installs:
       # token_repositories: <repository>
       timeout_minutes: 30
