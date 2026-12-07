@@ -20,7 +20,7 @@ name: agents
 # agent-swarm's `release` branch, which a person moves forward from `main` after a real
 # run, so a change there reaches this repository only then. A public repository cannot call
 # agent-swarm, which is internal: point its `uses:` lines at
-# GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@<tag> instead (docs/operations.md,
+# GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main instead (docs/operations.md,
 # "Publishing the workflow for public repositories"). The five secrets are passed by name; the agents get no
 # other secret of this repository or organisation.
 #
@@ -72,7 +72,7 @@ jobs:
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.sender.type != 'Bot'
         && startsWith(github.event.comment.body, '/agent review')) ||
       (github.event_name == 'workflow_dispatch' && inputs.agent == 'review')
-    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@3d64d56ab98b303ef673b9305001d1d9c558adca # v1.0.0
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
     permissions:
       contents: read
       id-token: write
@@ -95,7 +95,7 @@ jobs:
     if: >-
       (github.event_name == 'issues' && github.event.action == 'opened' && github.event.sender.type != 'Bot') ||
       (github.event_name == 'workflow_dispatch' && inputs.agent == 'triage')
-    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@3d64d56ab98b303ef673b9305001d1d9c558adca # v1.0.0
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
     permissions:
       contents: read
       id-token: write
@@ -120,7 +120,7 @@ jobs:
     if: >-
       (github.event_name == 'schedule' && github.event.schedule == '7 23 * * 0') ||
       (github.event_name == 'workflow_dispatch' && inputs.agent == 'docs')
-    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@3d64d56ab98b303ef673b9305001d1d9c558adca # v1.0.0
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
     permissions:
       contents: read
       id-token: write
@@ -132,7 +132,7 @@ jobs:
       GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
     with:
       agent: docs
-      check_command: test -f README.md
+      check_command: make check
       # A private dependency in the organisation that the check command installs:
       # token_repositories: <repository>
       timeout_minutes: 30
@@ -145,7 +145,7 @@ jobs:
     if: >-
       (github.event_name == 'schedule' && github.event.schedule == '0 4 * * 1') ||
       (github.event_name == 'workflow_dispatch' && inputs.agent == 'secrets')
-    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@3d64d56ab98b303ef673b9305001d1d9c558adca # v1.0.0
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
     permissions:
       contents: read
       id-token: write
@@ -172,7 +172,7 @@ jobs:
       (github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.sender.type != 'Bot'
         && (startsWith(github.event.comment.body, '/agent fix') || startsWith(github.event.comment.body, '/agent refine'))) ||
       (github.event_name == 'workflow_dispatch' && inputs.agent == 'refine'))
-    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@3d64d56ab98b303ef673b9305001d1d9c558adca # v1.0.0
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
     permissions:
       contents: read
       id-token: write
@@ -214,7 +214,7 @@ jobs:
         && startsWith(github.event.comment.body, '/agent fix')) ||
       (github.event_name == 'issue_comment' && github.event.sender.type != 'Bot'
         && github.event.issue.pull_request))
-    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@3d64d56ab98b303ef673b9305001d1d9c558adca # v1.0.0
+    uses: GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main
     permissions:
       contents: read
       id-token: write
@@ -233,7 +233,7 @@ jobs:
       timeout_minutes: 90
       # The exact definition of done, in order. The agent pastes the last lines of each
       # into the pull request. Example for a Python project built with uv:
-      check_command: test -f README.md
+      check_command: make check
       # Repository facts the prompt cannot know: generation steps, suites too long to run,
       # tools that are off limits, large open pull requests to steer clear of.
       extra: |
