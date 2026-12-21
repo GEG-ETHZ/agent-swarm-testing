@@ -12,6 +12,8 @@ uv sync
 
 ## Use
 
+From the repository's root, with `src` on the path (`PYTHONPATH=src uv run python`):
+
 ```python
 from units.convert import to_kelvin, to_miles, to_pounds
 
