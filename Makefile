@@ -1,5 +1,7 @@
 .PHONY: check
 
-# The check the agents run as their definition of done.
 check:
-	test -f README.md
+	uv sync --locked
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run pytest -q

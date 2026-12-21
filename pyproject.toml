@@ -1,0 +1,29 @@
+[project]
+name = "units"
+version = "0.1.0"
+description = "Small unit conversions: temperature, distance and weight"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+# Not a distributable package: the sources are put on the path for the tests.
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,34 +1,7 @@
 name: agents
 
-# Copy this file to .github/workflows/agents.yml in a repository the agents should work
-# on. It only routes events to agent-swarm; the agents themselves, their prompts and
-# ceilings live there, so a new agent or a changed trigger is a change here and a copy, not
-# a second file. Change nothing in this file except `check_command`, the crons, the
-# `extra` lines (the board and conventions of your organisation; the loop's generation
-# steps and off-limits tools) and the `forbidden` list of the scope job.
-#
-# The iteration loop and the issue refiner run only when the repository variable
-# AGENT_LOOP is `true` (Settings, Secrets and variables, Actions, Variables); the queue
-# label is the variable AGENT_LABEL, `agent` when unset. The reviewer, triage, the docs
-# keeper and the secrets agent run in every repository that carries this file.
-#
-# The loop's cron ships commented out: four runs a day at up to 15 USD each is a person's
-# choice. To turn it on, remove the `#` before its `- cron:` line below.
-#
-# A copy does not follow agent-swarm: when an agent-swarm release note says to copy
-# callers/agents.yml again, copy it and put your lines back. The `uses:` lines call
-# agent-swarm's `release` branch, which a person moves forward from `main` after a real
-# run, so a change there reaches this repository only then. A public repository cannot call
-# agent-swarm, which is internal: point its `uses:` lines at
-# GEG-ETHZ/agent-swarm-public/.github/workflows/agent.yml@main instead (docs/operations.md,
-# "Publishing the workflow for public repositories"). The five secrets are passed by name; the agents get no
-# other secret of this repository or organisation.
-#
-# Needs: the agent GitHub App installed on this repository, the repository listed in
-# agent-swarm's infra/geg-agents-gpch/vertex/terraform.tfvars, and the organisation secrets AGENT_APP_CLIENT_ID,
-# AGENT_APP_PRIVATE_KEY, GCP_WORKLOAD_IDENTITY_PROVIDER, GCP_SERVICE_ACCOUNT and
-# GCP_PROJECT_ID. See agent-swarm/docs/operations.md. The `uses:` lines name the
-# organisation that hosts agent-swarm.
+# Runs the organisation's agents on this repository, one job per agent through the published
+# workflow. The cron lines are off: an agent starts here only on an event or by hand.
 
 on:
   pull_request:
@@ -39,9 +12,9 @@ on:
     types: [created]
   issues:
     types: [opened, labeled]
-  schedule:
-    - cron: "0 4 * * 1" # secrets agent, Monday 04:00 UTC
-    - cron: "7 23 * * 0" # docs keeper, Sunday 23:07 UTC (Monday 00:07 in Zurich, winter)
+  # schedule:
+    # - cron: "0 4 * * 1" # secrets agent, Monday 04:00 UTC
+    # - cron: "7 23 * * 0" # docs keeper, Sunday 23:07 UTC (Monday 00:07 in Zurich, winter)
     # - cron: "17 */6 * * *" # the loop, four runs a day, only with AGENT_LOOP; each run is one task at most
   workflow_dispatch:
     inputs:
@@ -86,6 +59,9 @@ jobs:
       agent: review
       number: ${{ format('{0}', github.event.pull_request.number || github.event.issue.number || inputs.number) }}
       timeout_minutes: 15
+      extra: |
+        - High risk here: a wrong conversion constant in src/units/convert.py.
+        - Called from elsewhere: nothing; the package is used by its tests only.
 
   triage:
     # An issue an agent files (the loop's audit findings) already has its shape; triaging it
@@ -109,12 +85,8 @@ jobs:
       agent: triage
       number: ${{ format('{0}', github.event.issue.number || inputs.number) }}
       timeout_minutes: 10
-      # The repository that holds the board's Topics and Features, if parents live elsewhere;
-      # the App must be installed on it. Leave the line out if parents are in this repository.
-      # board_repository: <repository>
-      # Your organisation's board and conventions; delete a line that does not apply.
       extra: |
-        - No project board, no issue types and no title convention: this is a test repository.
+        - Issue types: Task, Bug; default Task. No project board.
 
   docs:
     if: >-
@@ -133,8 +105,6 @@ jobs:
     with:
       agent: docs
       check_command: make check
-      # A private dependency in the organisation that the check command installs:
-      # token_repositories: <repository>
       timeout_minutes: 30
 
   # The secrets agent: a pinned gitleaks scan of the last seven days of commits and the
@@ -188,7 +158,7 @@ jobs:
       timeout_minutes: 10
       # The same off-limits lines as the loop's `extra` below.
       extra: |
-        - Off limits for the loop: tools that touch remote data (dvc, cloud CLIs).
+        - Off limits for the loop: .github/.
 
   # The loop picks one open issue carrying the queue label, makes a tested change on
   # agent/loop/<issue>-<slug>, and opens one pull request for a maintainer. It starts when
@@ -228,8 +198,6 @@ jobs:
       agent: loop
       label: ${{ vars.AGENT_LABEL || 'agent' }}
       number: ${{ format('{0}', github.event.issue.number || github.event.pull_request.number || inputs.number) }}
-      # A private dependency in the organisation that the check command installs:
-      # token_repositories: <repository>
       timeout_minutes: 90
       # The exact definition of done, in order. The agent pastes the last lines of each
       # into the pull request. Example for a Python project built with uv:
@@ -239,8 +207,8 @@ jobs:
       extra: |
         - Generation steps: none.
         - Suites too long to run here: none; everything is in the check command.
-        - Smoke run, before the pull request: none yet (see agent-swarm/docs/legibility.md).
-        - Never run tools that touch remote data (dvc, cloud CLIs).
+        - Smoke run, before the pull request: none.
+        - Never change .github/.
 
   # A pull request from an agent branch may not change the workflows, the code owners or the
   # agent's own configuration: the tool policy denies those edits to the model, and this check
