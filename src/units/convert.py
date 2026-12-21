@@ -16,3 +16,8 @@ def to_miles(km: float) -> float:
 def to_pounds(kg: float) -> float:
     """Kilograms as pounds."""
     return round(kg * 2.204623, 2)
+
+
+def to_stone(kg: float) -> float:
+    """Kilograms as stone."""
+    return round(kg * 0.157473, 2)
