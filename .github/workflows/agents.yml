@@ -59,6 +59,9 @@ jobs:
       agent: review
       number: ${{ format('{0}', github.event.pull_request.number || github.event.issue.number || inputs.number) }}
       timeout_minutes: 15
+      extra: |
+        - High risk here: a wrong conversion constant in src/units/convert.py.
+        - Called from elsewhere: nothing; the package is used by its tests only.
 
   triage:
     # An issue an agent files (the loop's audit findings) already has its shape; triaging it
@@ -155,7 +158,7 @@ jobs:
       timeout_minutes: 10
       # The same off-limits lines as the loop's `extra` below.
       extra: |
-        - Off limits for the loop: tools that touch remote data (dvc, cloud CLIs).
+        - Off limits for the loop: .github/ and the lock file.
 
   # The loop picks one open issue carrying the queue label, makes a tested change on
   # agent/loop/<issue>-<slug>, and opens one pull request for a maintainer. It starts when
@@ -204,8 +207,7 @@ jobs:
       extra: |
         - Generation steps: none.
         - Suites too long to run here: none; everything is in the check command.
-        - Smoke run, before the pull request: none yet (see agent-swarm/docs/legibility.md).
-        - Never run tools that touch remote data (dvc, cloud CLIs).
+        - Smoke run, before the pull request: none.
 
   # A pull request from an agent branch may not change the workflows, the code owners or the
   # agent's own configuration: the tool policy denies those edits to the model, and this check
