@@ -17,14 +17,14 @@ From the repository's root, with `src` on the path (`PYTHONPATH=src uv run pytho
 ```python
 from units.convert import to_kelvin, to_miles, to_pounds
 
-to_kelvin(20, round_to=1)  # 293.1
+to_kelvin(20)  # 293.15
 to_miles(10)  # 6.21
 to_pounds(2)  # 4.41
 ```
 
 | Function | Converts | Rounding |
 |---|---|---|
-| `to_kelvin(celsius, round_to)` | degrees Celsius to kelvin | `round_to` decimals |
+| `to_kelvin(celsius)` | degrees Celsius to kelvin | two decimals |
 | `to_miles(km)` | kilometres to miles | two decimals |
 | `to_pounds(kg)` | kilograms to pounds | two decimals |
 
@@ -36,7 +36,7 @@ kilometres (from miles).
 ## Tests
 
 ```
-make test
+make check
 ```
 
-Runs the tests with pytest.
+Installs from the lock file, runs `ruff check`, `ruff format --check` and the tests with pytest.
